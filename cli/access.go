@@ -14,7 +14,10 @@ import (
 // An installed app may use only its folders: those its publisher declares,
 // and those granted with
 //
-//	app allow NAME FOLDER [-write]    let it read (-write: and change) a folder
+//	app allow NAME FOLDER [-write] [-links]
+//	                                  let it read (-write: and change) a folder;
+//	                                  -links: and read where your symbolic links
+//	                                  in it lead, out of the data folder
 //	app deny NAME FOLDER              take a grant back
 //	app access NAME                   what it may use
 //
@@ -29,7 +32,7 @@ func limitApp(app *webapp.Installer, root string) *myserver.AppAccess {
 		Folders: func() []myserver.Folder {
 			var out []myserver.Folder
 			for _, f := range app.Access() {
-				out = append(out, myserver.Folder{Path: f.Path, ReadOnly: f.ReadOnly})
+				out = append(out, myserver.Folder{Path: f.Path, ReadOnly: f.ReadOnly, Links: f.Links})
 			}
 			return out
 		},
@@ -59,15 +62,16 @@ func folderList(fs []webapp.Folder) string {
 func appAllow(name string, args []string) error {
 	f := newAppFlags(name, "app allow")
 	write := f.Bool("write", false, "")
+	links := f.Bool("links", false, "")
 	pos, err := f.parse(args)
 	if err != nil {
 		return err
 	}
 	if len(pos) != 2 {
-		return usageError{fmt.Errorf("usage: %s app allow NAME FOLDER [-write]", name)}
+		return usageError{fmt.Errorf("usage: %s app allow NAME FOLDER [-write] [-links]", name)}
 	}
 	return changeAccess(name, *f.home, pos[0], func(in *webapp.Installer) error {
-		if err := in.Grant(webapp.Folder{Path: pos[1], ReadOnly: !*write}); err != nil {
+		if err := in.Grant(webapp.Folder{Path: pos[1], ReadOnly: !*write, Links: *links}); err != nil {
 			return err
 		}
 		if p, _ := webapp.CleanFolder(pos[1]); p == "/" {
@@ -110,11 +114,14 @@ func printAccess(a webapp.App) {
 		if f.ReadOnly {
 			mode = "read only"
 		}
+		if f.Links {
+			mode += ", links out"
+		}
 		from := "its own"
 		if granted[f.Path] {
 			from = "granted"
 		}
-		fmt.Printf("  %-28s %-15s %s\n", f.Path, mode, from)
+		fmt.Printf("  %-28s %-26s %s\n", f.Path, mode, from)
 	}
 }
 

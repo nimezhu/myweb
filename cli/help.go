@@ -192,7 +192,9 @@ var helpTopics = map[string]string{
   %[1]s app remove NAME [-y]              delete an installed app
   %[1]s app default [NAME | -clear]       the app that plain "%[1]s" serves
   %[1]s app access NAME                   the folders an app may use
-  %[1]s app allow NAME FOLDER [-write]    let it read (and with -write change) a folder
+  %[1]s app allow NAME FOLDER [-write]    let it read (and with -write change) a folder;
+                                          -links: and read where your symbolic links
+                                          in it lead, out of the data folder
   %[1]s app deny NAME FOLDER              take a folder back
   %[1]s app catalog add LINK              also read this store (its store link;
                                           or add URL -key KEY)

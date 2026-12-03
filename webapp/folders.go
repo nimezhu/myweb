@@ -16,13 +16,20 @@ import (
 type Folder struct {
 	Path     string `json:"path"`
 	ReadOnly bool   `json:"readOnly,omitempty"`
+	// Links: the app may read through the user's symbolic links in this
+	// folder to where they lead out of the data folder (never write there).
+	Links bool `json:"links,omitempty"`
 }
 
 func (f Folder) String() string {
+	s := f.Path
 	if f.ReadOnly {
-		return f.Path + " (read only)"
+		s += " (read only)"
 	}
-	return f.Path
+	if f.Links {
+		s += " (follows links out)"
+	}
+	return s
 }
 
 // CleanFolder checks a folder path and returns it cleaned: absolute, inside
@@ -51,6 +58,7 @@ func mergeFolders(lists ...[]Folder) []Folder {
 		for _, f := range l {
 			if g, ok := byPath[f.Path]; ok {
 				g.ReadOnly = g.ReadOnly && f.ReadOnly
+				g.Links = g.Links || f.Links
 				continue
 			}
 			f := f

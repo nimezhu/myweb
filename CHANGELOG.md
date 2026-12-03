@@ -3,6 +3,16 @@
 Each release's section here is its notes on GitHub, and what `myweb upgrade`
 prints after installing it.
 
+## Unreleased
+
+New:
+
+- **An app may read through your links out of the data folder, where you say
+  so**: `myweb app allow NAME FOLDER -links` lets it read where the symbolic
+  links you put in that folder lead, even out of the data folder (a folder of
+  links to data kept on another disk). It never writes there. Without
+  `-links` such a link stays closed to the app, as before.
+
 ## 0.0.13
 
 New:

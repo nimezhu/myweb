@@ -31,6 +31,7 @@ import (
 type Folder struct {
 	Path     string `json:"path"`               // e.g. /rx-graphic-editor
 	ReadOnly bool   `json:"readOnly,omitempty"` // read, but not write
+	Links    bool   `json:"links,omitempty"`    // read through links out of the data folder
 }
 
 // AppAccess limits the app at "/" to some folders.
@@ -207,7 +208,9 @@ func appAllows(folders []Folder, act Action, p string) bool {
 // appAllowsReal: may the app do act on where p really is? A symbolic link
 // in one of its folders may lead elsewhere in the data folder, or out of
 // it: what it leads to must be the app's too. (The app can't make links;
-// they are the user's.)
+// they are the user's.) Out of the data folder nothing is the app's, unless
+// the user granted the folder the link is in with Links: then it may read
+// there, never write.
 func (s *Server) appAllowsReal(folders []Folder, act Action, p string) bool {
 	root, err := filepath.EvalSymlinks(s.cfg.Root)
 	if err != nil {
@@ -219,10 +222,22 @@ func (s *Server) appAllowsReal(folders []Folder, act Action, p string) bool {
 	}
 	rel, err := filepath.Rel(root, real)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
-		return false // out of the data folder
+		return act == ActRead && appLinksOut(folders, p) // out of the data folder
 	}
 	rp := path.Clean("/" + filepath.ToSlash(rel))
 	return rp == path.Clean("/"+p) || appAllows(folders, act, rp)
+}
+
+// appLinksOut: is p in a folder of the app's granted with Links?
+func appLinksOut(folders []Folder, p string) bool {
+	p = path.Clean("/" + p)
+	for _, f := range folders {
+		d := path.Clean("/" + f.Path)
+		if f.Links && (d == "/" || p == d || strings.HasPrefix(p, d+"/")) {
+			return true
+		}
+	}
+	return false
 }
 
 // realPath is p with the symbolic links of its longest existing part

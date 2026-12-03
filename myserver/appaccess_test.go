@@ -240,3 +240,47 @@ func TestAppSymlinks(t *testing.T) {
 		t.Errorf("manager: %d %q", st, body)
 	}
 }
+
+// A folder granted with Links: the app reads through the user's links in it
+// to where they lead out of the data folder, and writes nothing there.
+func TestAppLinksOut(t *testing.T) {
+	a := newAppTest(t)
+	app := "http://127.0.0.1:" + a.port
+	outside := t.TempDir()
+	os.WriteFile(filepath.Join(outside, "o.txt"), []byte("outside"), 0o644)
+	os.MkdirAll(filepath.Join(a.root, "data"), 0o755)
+	for link, target := range map[string]string{
+		"data/out":     outside,
+		"data/o.txt":   filepath.Join(outside, "o.txt"),
+		"demo/out":     outside,
+		"data/secret":  filepath.Join(a.root, "secret"),
+		"data/nothing": filepath.Join(outside, "new.txt"),
+	} {
+		if err := os.Symlink(target, filepath.Join(a.root, link)); err != nil {
+			t.Skip("no symlinks here:", err)
+		}
+	}
+	a.s.cfg.App.Folders = func() []Folder {
+		return []Folder{{Path: "/demo"}, {Path: "/data", ReadOnly: true, Links: true}}
+	}
+	for p, want := range map[string]int{
+		"/f/data/out/o.txt": 200, "/f/data/o.txt": 200,
+		"/f/demo/out/o.txt":    404, // /demo was not granted with Links
+		"/f/data/secret/x.txt": 404, // inside the data folder the target's own grants still decide
+		"/f/data/nothing":      404,
+	} {
+		if st, body, _ := a.as(app, "GET", p, "127.0.0.1"); st != want || (want == 200 && body != "outside") {
+			t.Errorf("app GET %s: %d %q, want %d", p, st, body, want)
+		}
+	}
+	// writable with Links too: still no write out of the data folder
+	a.s.cfg.App.Folders = func() []Folder { return []Folder{{Path: "/data", Links: true}} }
+	for _, p := range []string{"/w/data/out/new.txt", "/w/data/nothing"} {
+		if st, body, _ := a.as(app, "POST", p, "127.0.0.1"); st != 403 {
+			t.Errorf("app POST %s: %d %s, want 403", p, st, body)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(outside, "new.txt")); err == nil {
+		t.Error("wrote outside the data folder")
+	}
+}
