@@ -72,6 +72,9 @@ func (s *Server) appFrom(r *http.Request) *AppAccess {
 		case "same-origin":
 			origin = s.Scheme() + "://" + r.Host // a page of the address it asks
 		case "same-site", "cross-site":
+			if userNavigation(r) {
+				return nil // the user following a link: what opens, the page can't read
+			}
 			return unknownPage // some other page: the least it may do
 		case "none":
 			return nil // the user typing an address
@@ -113,6 +116,17 @@ func (s *Server) appFrom(r *http.Request) *AppAccess {
 		return nil
 	}
 	return unknownPage
+}
+
+// userNavigation: is r the user opening a page — a link followed, a page
+// reloaded — from another site's page, or from a data page of ours (HTML in
+// the data folder runs in a sandbox, so to the browser it is of no site and
+// what it opens is cross-site)? The page that linked can't read what opens,
+// so it is the user's request, as a typed address is. Images, styles, fetch
+// and writes from such pages stay limited.
+func userNavigation(r *http.Request) bool {
+	return (r.Method == http.MethodGet || r.Method == http.MethodHead) &&
+		r.Header.Get("Sec-Fetch-Mode") == "navigate" && r.Header.Get("Sec-Fetch-Dest") == "document"
 }
 
 // browser reports whether r comes from a web browser (programs don't

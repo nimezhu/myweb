@@ -3,6 +3,18 @@
 Each release's section here is its notes on GitHub, and what `myweb upgrade`
 prints after installing it.
 
+## Unreleased
+
+Fixed:
+
+- **A data page opens from a link while an app is served**: following a link
+  to a file from another page — the app's site on another port, or an HTML
+  page in the data folder (which runs in a sandbox, so to the browser it is of
+  no site) — and reloading such a page were refused (404) in Chrome. Opening a
+  page is now the user's request, as a typed address is: the page that linked
+  can't read what opens. Images, frames, fetches and forms from those pages
+  stay limited.
+
 ## 0.0.14
 
 New:

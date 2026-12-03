@@ -284,3 +284,44 @@ func TestAppLinksOut(t *testing.T) {
 		t.Error("wrote outside the data folder")
 	}
 }
+
+// A link followed from another site's page, or from a data page of ours
+// (sandboxed, so to the browser of no site), opens as the user's request: the
+// page can't read what opens. Its images, fetches and forms stay limited.
+func TestAppUserNavigation(t *testing.T) {
+	a := newAppTest(t)
+	req := func(method, p, site, mode, dest string) int {
+		t.Helper()
+		r, _ := http.NewRequest(method, a.url+p, strings.NewReader("data"))
+		r.Host = "127.0.0.1:" + a.port
+		r.Header.Set("User-Agent", "Mozilla/5.0")
+		r.Header.Set("Sec-Fetch-Site", site)
+		r.Header.Set("Sec-Fetch-Mode", mode)
+		r.Header.Set("Sec-Fetch-Dest", dest)
+		resp, err := http.DefaultTransport.RoundTrip(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	for _, c := range []struct {
+		method, p, site, mode, dest string
+		want                        int
+	}{
+		{"GET", "/f/secret/x.txt", "cross-site", "navigate", "document", 200}, // a link on a sandboxed page
+		{"GET", "/f/secret/x.txt", "same-site", "navigate", "document", 200},  // a link on another port's page
+		{"HEAD", "/f/top.txt", "cross-site", "navigate", "document", 200},
+		{"GET", "/f/top.txt", "cross-site", "no-cors", "image", 404},           // an image: it could measure it
+		{"GET", "/f/secret/x.txt", "cross-site", "navigate", "iframe", 404},    // a frame of its own
+		{"GET", "/f/secret/x.txt", "cross-site", "cors", "empty", 404},         // its fetch
+		{"POST", "/w/demo/new.txt", "cross-site", "navigate", "document", 403}, // a form: no write
+	} {
+		if st := req(c.method, c.p, c.site, c.mode, c.dest); st != c.want {
+			t.Errorf("%s %s (%s %s %s): %d, want %d", c.method, c.p, c.site, c.mode, c.dest, st, c.want)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(a.root, "demo", "new.txt")); err == nil {
+		t.Error("a page's form wrote a file")
+	}
+}
