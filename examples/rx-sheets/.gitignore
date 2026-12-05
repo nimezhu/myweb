@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+playwright-report/
+test-results/
+.preview/
+app.key
+app.key.pub

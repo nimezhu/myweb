@@ -1,0 +1,56 @@
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.rx-sheets .rxk-editor { display: flex; min-width: 0; min-height: 0; background: var(--rxk-field); }
+.rx-sheets.rxk-no-right .rxk-right { display: none; }
+.rx-sheets #workbook-title { max-width: 240px; cursor: pointer; }
+.rx-sheets #workbook-title[aria-disabled="true"] { opacity: .6; cursor: default; }
+.sheets-ribbon-tabs, .sheets-workbook-actions { flex-shrink: 0; }
+.sheets-ribbon-tabs { display: flex; align-items: center; gap: 2px; }
+.rx-sheets .sheets-ribbon-tab { border-radius: 4px; font-size: 12px; }
+.rx-sheets .sheets-ribbon-tab[aria-selected="true"] { background: var(--rxk-accent-soft); color: var(--rxk-accent); font-weight: 600; }
+.rx-sheets.rxk-compact-phone #delete-worksheet { order: -1; }
+/* The command toolbar remains Univer-owned below the shared top bar. */
+.rx-sheets[data-ribbon-integrated="true"] #editor [data-u-comp="ribbon-header-menu"] { display: none; }
+.sheets-workspace { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+#editor { flex: 1; min-width: 0; min-height: 0; position: relative; }
+.sheets-panel { padding: 12px; font: inherit; color: var(--rxk-ink); }
+.sheets-panel h2 { font-size: 13px; margin: 0 0 16px; font-weight: 600; }
+.sheets-panel h3 { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--rxk-ink-muted); margin: 24px 0 10px; }
+.sheets-panel .panel-help { font-size: 11px; color: var(--rxk-ink-muted); line-height: 1.7; margin: 14px 0; }
+.sheets-panel > button, .sheets-panel > input { display: block; width: 100%; margin: 0 0 12px; }
+.sheets-panel button { white-space: normal; text-align: left; line-height: 1.5; }
+.rx-sheets button.primary { background: var(--rxk-accent); color: white; border-color: var(--rxk-accent); }
+.rx-sheets button.danger { color: #b94a44; }
+.rx-sheets button:disabled { cursor: default; opacity: .45; }
+.rx-sheets button:focus-visible, .rx-sheets input:focus-visible, .rx-sheets a:focus-visible, .rx-sheets [role="tab"]:focus-visible { outline: 2px solid var(--rxk-accent); outline-offset: 2px; }
+.sheets-panel input { min-height: 30px; font: inherit; font-size: 12px; padding: 7px; border: 1px solid var(--rxk-line); border-radius: 4px; background: var(--rxk-field); color: var(--rxk-ink); }
+.sheets-panel input::placeholder { color: var(--rxk-ink-muted); }
+.sheets-panel a { display: inline-block; color: var(--rxk-accent); font-size: 11px; text-decoration: none; margin-top: 16px; }
+#workbook-list { margin-top: 10px; }
+#workbook-list .workbook-item { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; width: 100%; height: auto; text-align: left; border: 0; border-radius: 4px; background: transparent; padding: 10px 8px; margin-bottom: 3px; }
+#workbook-list .workbook-item:hover { background: var(--rxk-hover); }
+#workbook-list .workbook-item.active { background: var(--rxk-selected); color: var(--rxk-ink); }
+.workbook-item strong { font-size: 12px; font-weight: 550; overflow-wrap: anywhere; }
+.workbook-item span { font-size: 10px; color: var(--rxk-ink-muted); }
+.command-list { display: flex; flex-direction: column; gap: 9px; }
+.plugin-entry { font-size: 11px; padding: 7px 0; border-bottom: 1px solid var(--rxk-line); color: var(--rxk-ink); }
+#save-status[data-state="error"], #save-status[data-state="conflict"] { color: #ad672f; }
+#notice { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 14px; background: var(--rxk-accent-soft); border-bottom: 1px solid var(--rxk-accent-soft-border); color: var(--rxk-ink); font-size: 12px; }
+#notice button, .sheets-dialog button, #empty-actions button { font: inherit; font-size: 12px; border: 1px solid var(--rxk-line); border-radius: 4px; background: var(--rxk-btn-bg); color: var(--rxk-ink); padding: 7px 10px; cursor: pointer; }
+#notice button { white-space: nowrap; }
+.empty { margin: auto; padding: 35px; text-align: center; }
+.empty-icon { color: var(--rxk-accent); font-size: 50px; }
+.eyebrow { font-size: 9px; letter-spacing: 2px; color: var(--rxk-ink-muted); margin-top: 24px; }
+.empty h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(27px, 4vw, 40px); line-height: 1.2; letter-spacing: -1px; margin: 16px 0; }
+.empty > p:not(.eyebrow) { color: var(--rxk-ink-muted); font-size: 13px; line-height: 1.8; }
+#empty-actions { display: flex; gap: 10px; justify-content: center; margin-top: 25px; }
+.rx-sheets .sheets-dialog { width: min(520px, calc(100vw - 32px)); }
+.sheets-dialog h2 { font-size: 18px; margin: 0 0 13px; }
+.sheets-dialog p { font-size: 13px; line-height: 1.7; color: var(--rxk-ink-muted); }
+.sheets-dialog label { display: block; font-size: 12px; }
+.sheets-dialog input { display: block; width: 100%; font: inherit; border: 1px solid var(--rxk-line); border-radius: 4px; background: var(--rxk-field); color: var(--rxk-ink); margin-top: 9px; padding: 9px; }
+.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 24px; }
+.history-row { padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--rxk-line); font-size: 10px; line-height: 1.7; }
+.history-row button { font-size: 10px; padding: 5px 7px; flex-shrink: 0; }
+@media (max-width: 600px) { .rx-sheets #workbook-title { max-width: 140px; } .empty { padding: 20px 12px; } #empty-actions { flex-direction: column; } }

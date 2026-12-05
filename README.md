@@ -788,6 +788,10 @@ From JavaScript, [`@reflexiv/storage`](https://github.com/reflexdata/storage)'s
 `myome` store wraps this API: keys and values, conditional saves, `watch()`,
 `history()` and `restore()`.
 
+[RX Sheets](examples/rx-sheets/README.md) is a runnable Univer spreadsheet app using
+the file API: local workbook files, browser recovery, conditional autosaves,
+version restore, CSV/TSV exchange, and an rx-substrate workbench with app plugins.
+
 ## Development
 
 ```sh

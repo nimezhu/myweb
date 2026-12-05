@@ -1,0 +1,8 @@
+{
+  "name": "rx-sheets",
+  "dir": "dist",
+  "out": "release",
+  "key": "app.key",
+  "folders": ["/rx-sheets"],
+  "keep": 3
+}

@@ -1,0 +1,9 @@
+{
+  "package": "@reflexiv/rx-substrate",
+  "source": "https://github.com/reflexdata/rx-substrate",
+  "revision": "d0303ef92aa6fd951d692ff71679e5f39d974f1c",
+  "sha256": "ef01c48bdf11a69fda859d3937b911023270a58611d26ecacf045341fe116c9f",
+  "entry": "src/substrateLean.js",
+  "license": "BSD-3-Clause",
+  "notices": []
+}

@@ -1,0 +1,8 @@
+{
+  "format": "rx-host",
+  "version": 1,
+  "id": "rx-sheets",
+  "hosts": ["app"],
+  "api": { "app": 1 },
+  "provides": ["capability:widgets", "service:sheets"]
+}
